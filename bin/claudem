@@ -1,0 +1,48 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+
+usage() {
+  cat <<'EOF'
+Usage:
+  claudem [wrapper/options ...] -- "prompt text"
+  claudem --prompt "prompt text" [wrapper/options ...]
+
+Examples:
+  claudem -- "Reply with OK"
+  claudem --max-turns 8 --allowed-tools all --permission-mode bypassPermissions --add-dir "$PWD" -- "Dispatch two fresh subagents"
+
+Notes:
+  - Automatically injects a runtime hook plugin for monitoring.
+  - All runs are stored under .monitor-runs/.
+EOF
+}
+
+if [[ $# -eq 0 ]]; then
+  usage
+  exit 2
+fi
+
+flags=()
+prompt_parts=()
+mode="flags"
+for arg in "$@"; do
+  if [[ "$mode" == "flags" && "$arg" == "--" ]]; then
+    mode="prompt"
+    continue
+  fi
+  if [[ "$mode" == "flags" ]]; then
+    flags+=("$arg")
+  else
+    prompt_parts+=("$arg")
+  fi
+done
+
+cmd=(python3 "$ROOT/prototype/monitor_wrap.py" claude-print --runs-dir "$ROOT/.monitor-runs")
+
+if [[ ${#prompt_parts[@]} -gt 0 ]]; then
+  exec "${cmd[@]}" "${flags[@]}" --prompt "${prompt_parts[*]}"
+else
+  exec "${cmd[@]}" "${flags[@]}"
+fi

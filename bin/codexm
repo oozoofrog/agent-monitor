@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+
+usage() {
+  cat <<'EOF'
+Usage:
+  codexm [wrapper/options ...] -- "prompt text"
+  codexm --prompt "prompt text" [wrapper/options ...]
+
+Examples:
+  codexm -- "Reply with OK"
+  codexm --model gpt-5.4 -- "Summarize this repo"
+  codexm --ephemeral -- "One-shot test"
+
+Notes:
+  - Defaults to --no-ephemeral so Codex state DB can also observe the run.
+  - All runs are stored under .monitor-runs/.
+EOF
+}
+
+if [[ $# -eq 0 ]]; then
+  usage
+  exit 2
+fi
+
+flags=()
+prompt_parts=()
+mode="flags"
+for arg in "$@"; do
+  if [[ "$mode" == "flags" && "$arg" == "--" ]]; then
+    mode="prompt"
+    continue
+  fi
+  if [[ "$mode" == "flags" ]]; then
+    flags+=("$arg")
+  else
+    prompt_parts+=("$arg")
+  fi
+done
+
+cmd=(python3 "$ROOT/prototype/monitor_wrap.py" codex-exec --runs-dir "$ROOT/.monitor-runs" --no-ephemeral)
+
+if [[ ${#prompt_parts[@]} -gt 0 ]]; then
+  exec "${cmd[@]}" "${flags[@]}" --prompt "${prompt_parts[*]}"
+else
+  exec "${cmd[@]}" "${flags[@]}"
+fi

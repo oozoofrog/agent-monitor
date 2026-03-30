@@ -1,0 +1,58 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+OUT="$ROOT/viewer/index.html"
+DB="$ROOT/data/monitor.db"
+OPEN_AFTER=0
+ARGS=()
+NEXT_IS_OUTPUT=0
+
+for arg in "$@"; do
+  if [[ "$NEXT_IS_OUTPUT" -eq 1 ]]; then
+    OUT="$arg"
+    NEXT_IS_OUTPUT=0
+    ARGS+=("$arg")
+    continue
+  fi
+  if [[ "$arg" == "--open" ]]; then
+    OPEN_AFTER=1
+  elif [[ "$arg" == "--output" ]]; then
+    NEXT_IS_OUTPUT=1
+    ARGS+=("$arg")
+  else
+    ARGS+=("$arg")
+  fi
+done
+
+if [[ -f "$DB" ]]; then
+  if [[ ${#ARGS[@]} -gt 0 ]]; then
+    python3 "$ROOT/prototype/build_timeline_viewer.py" \
+      --db "$DB" \
+      --runs-dir "$ROOT/.monitor-runs" \
+      --output "$OUT" \
+      "${ARGS[@]}" >/dev/null
+  else
+    python3 "$ROOT/prototype/build_timeline_viewer.py" \
+      --db "$DB" \
+      --runs-dir "$ROOT/.monitor-runs" \
+      --output "$OUT" >/dev/null
+  fi
+else
+  if [[ ${#ARGS[@]} -gt 0 ]]; then
+    python3 "$ROOT/prototype/build_timeline_viewer.py" \
+      --runs-dir "$ROOT/.monitor-runs" \
+      --output "$OUT" \
+      "${ARGS[@]}" >/dev/null
+  else
+    python3 "$ROOT/prototype/build_timeline_viewer.py" \
+      --runs-dir "$ROOT/.monitor-runs" \
+      --output "$OUT" >/dev/null
+  fi
+fi
+
+echo "$OUT"
+
+if [[ "$OPEN_AFTER" -eq 1 ]]; then
+  open "$OUT"
+fi

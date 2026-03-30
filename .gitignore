@@ -1,0 +1,7 @@
+.monitor-runs/
+data/
+viewer/
+dist/
+prototype/__pycache__/
+*.pyc
+.goal-research-loop/

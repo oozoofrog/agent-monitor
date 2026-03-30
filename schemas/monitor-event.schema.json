@@ -1,0 +1,143 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "MonitorEvent",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "normalized_at",
+    "product",
+    "surface",
+    "raw_event_type",
+    "category",
+    "action",
+    "status",
+    "session",
+    "lineage",
+    "entity",
+    "actor",
+    "context",
+    "summary",
+    "data"
+  ],
+  "properties": {
+    "schema_version": { "type": "string" },
+    "normalized_at": { "type": "string", "format": "date-time" },
+    "product": { "type": "string", "enum": ["codex", "claude"] },
+    "surface": {
+      "type": "string",
+      "enum": [
+        "codex_exec_jsonl",
+        "codex_state_sqlite",
+        "claude_stream_json",
+        "claude_hook_json",
+        "unknown"
+      ]
+    },
+    "raw_event_type": { "type": "string" },
+    "category": {
+      "type": "string",
+      "enum": [
+        "session",
+        "turn",
+        "message",
+        "reasoning",
+        "tool",
+        "file",
+        "task",
+        "agent",
+        "hook",
+        "notification",
+        "result",
+        "error",
+        "unknown"
+      ]
+    },
+    "action": {
+      "type": "string",
+      "enum": [
+        "started",
+        "updated",
+        "completed",
+        "failed",
+        "created",
+        "stopped",
+        "output",
+        "observed",
+        "unknown"
+      ]
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "in_progress",
+        "completed",
+        "failed",
+        "interrupted",
+        "declined",
+        "unknown"
+      ]
+    },
+    "session": {
+      "type": "object",
+      "required": ["product_session_id"],
+      "properties": {
+        "monitor_session_id": { "type": ["string", "null"] },
+        "product_session_id": { "type": ["string", "null"] },
+        "parent_product_session_id": { "type": ["string", "null"] }
+      },
+      "additionalProperties": false
+    },
+    "lineage": {
+      "type": "object",
+      "properties": {
+        "parent_agent_id": { "type": ["string", "null"] },
+        "child_product_session_ids": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "child_agent_ids": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      },
+      "additionalProperties": false
+    },
+    "entity": {
+      "type": "object",
+      "required": ["kind"],
+      "properties": {
+        "id": { "type": ["string", "null"] },
+        "kind": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "actor": {
+      "type": "object",
+      "properties": {
+        "agent_id": { "type": ["string", "null"] },
+        "agent_type": { "type": ["string", "null"] },
+        "agent_role": { "type": ["string", "null"] },
+        "agent_nickname": { "type": ["string", "null"] }
+      },
+      "additionalProperties": false
+    },
+    "context": {
+      "type": "object",
+      "properties": {
+        "turn_id": { "type": ["string", "null"] },
+        "tool_name": { "type": ["string", "null"] },
+        "process_id": { "type": ["string", "null"] },
+        "cwd": { "type": ["string", "null"] },
+        "model": { "type": ["string", "null"] },
+        "transcript_path": { "type": ["string", "null"] },
+        "permission_mode": { "type": ["string", "null"] },
+        "hook_event_name": { "type": ["string", "null"] }
+      },
+      "additionalProperties": false
+    },
+    "summary": { "type": "string" },
+    "data": { "type": "object" },
+    "raw": {}
+  },
+  "additionalProperties": false
+}
